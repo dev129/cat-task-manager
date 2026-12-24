@@ -2,6 +2,8 @@
 
 A small Windows task manager with a pixel cat that feels your PC.
 
+![Cat Task Manager demo](https://raw.githubusercontent.com/dev129/cat-task-manager/media/demo.gif)
+
 | When your PC... | the cat... |
 |---|---|
 | sits idle (CPU under 10% for a minute) | falls asleep |
@@ -15,6 +17,10 @@ A small Windows task manager with a pixel cat that feels your PC.
 - Tray icon whose face follows the mood, CPU/RAM on hover, optional "Start with Windows" (off by default).
 - Follows the Windows light/dark setting.
 - No internet, no telemetry, no admin needed.
+
+| Light | Dark |
+|---|---|
+| ![light](https://raw.githubusercontent.com/dev129/cat-task-manager/media/screenshot-light.png) | ![dark](https://raw.githubusercontent.com/dev129/cat-task-manager/media/screenshot-dark.png) |
 
 Windows 10/11 x64. Built with C# / .NET 8 WPF. Pixel cat art from [Feline UI](https://github.com/dev129/feline-ui)'s CatPet, same author.
 
