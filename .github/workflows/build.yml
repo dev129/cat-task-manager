@@ -80,7 +80,7 @@ jobs:
           Get-ChildItem "$env:LOCALAPPDATA\Programs\Cat Task Manager" | Format-Table Name, Length
           $p = Start-Process -FilePath $exe -ArgumentList '--selftest', "$env:OUT\installed-exe" -PassThru -Wait
           Write-Host "installed app exit code: $($p.ExitCode)"
-          Get-Content "$env:OUT\installed-exe\logselftest.txt" -ErrorAction Continue
+          Get-Content "$env:OUT\installed-exe\log-selftest.txt"
           Get-Content "$env:LOCALAPPDATA\CatTaskManager\crash.log" -ErrorAction SilentlyContinue
           if ($p.ExitCode -ne 0) { throw "installed app failed its self test" }
           Start-Process "$env:LOCALAPPDATA\Programs\Cat Task Manager\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
