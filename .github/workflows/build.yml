@@ -1,0 +1,167 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      release:
+        description: "Publish a GitHub release (needs the owner's yes)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    env:
+      VERSION: "1.0.0"
+      OUT: ${{ github.workspace }}\out
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Unit tests (mood engine, end task, sprites)
+        run: dotnet test tests/CatTaskManager.Tests -c Release --logger "console;verbosity=normal"
+
+      - name: Publish single-file exe
+        run: dotnet publish src/CatTaskManager -c Release -o out/publish
+
+      - name: Exe size
+        shell: pwsh
+        run: "'{0:N1} MB' -f ((Get-Item out/publish/CatTaskManager.exe).Length / 1MB)"
+
+      - name: App checks on real Windows
+        shell: pwsh
+        run: |
+          $exe = "$env:OUT\publish\CatTaskManager.exe"
+          $fail = 0
+          foreach ($m in '--selftest','--endtask-check','--stress-check','--fullscreen-check','--render-demo') {
+            Write-Host "=== $m"
+            $p = Start-Process $exe -ArgumentList $m, "$env:OUT\checks" -PassThru -Wait
+            $name = $m.Substring(1)
+            Get-Content "$env:OUT\checks\log$name.txt" -ErrorAction SilentlyContinue
+            Write-Host "exit code: $($p.ExitCode)"
+            if ($p.ExitCode -ne 0) { $fail++ }
+          }
+          if ($fail -gt 0) { throw "$fail app check(s) failed" }
+
+      - name: Make demo GIF + MP4
+        if: always()
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pillow numpy imageio imageio-ffmpeg
+          python tools/make_gif.py "$env:OUT\checks\frames" "$env:OUT\checks"
+
+      - name: Installers (setup.exe + MSI)
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress | Out-Null
+          & "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe" "/DAppVersion=$env:VERSION" "/DPublishDir=$env:OUT\publish" installer\setup.iss
+          if ($LASTEXITCODE -ne 0) { throw "Inno Setup failed" }
+          dotnet tool install --global wix --version 5.0.2
+          wix build installer\Package.wxs -arch x64 -d "Version=$env:VERSION" -d "PublishDir=$env:OUT\publish" -o "$env:OUT\installer\CatTaskManager-$env:VERSION-x64.msi"
+          if ($LASTEXITCODE -ne 0) { throw "WiX failed" }
+          Get-ChildItem out\installer | Format-Table Name, Length
+
+      - name: Install / uninstall test (setup.exe)
+        shell: pwsh
+        run: |
+          $setup = "$env:OUT\installer\CatTaskManager-$env:VERSION-setup.exe"
+          Start-Process $setup -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART' -Wait
+          $exe = "$env:LOCALAPPDATA\Programs\Cat Task Manager\CatTaskManager.exe"
+          if (-not (Test-Path $exe)) { throw "setup.exe did not install $exe" }
+          $p = Start-Process $exe -ArgumentList '--selftest', "$env:OUT\installed-exe" -PassThru -Wait
+          Get-Content "$env:OUT\installed-exe\logselftest.txt"
+          if ($p.ExitCode -ne 0) { throw "installed app failed its self test" }
+          Start-Process "$env:LOCALAPPDATA\Programs\Cat Task Manager\unins000.exe" -ArgumentList '/VERYSILENT','/SUPPRESSMSGBOXES' -Wait
+          for ($i = 0; $i -lt 30 -and (Test-Path $exe); $i++) { Start-Sleep 1 }
+          if (Test-Path $exe) { throw "uninstall left the exe behind" }
+          Write-Host "setup.exe install + uninstall OK"
+
+      - name: Install / uninstall test (MSI)
+        shell: pwsh
+        run: |
+          $msi = "$env:OUT\installer\CatTaskManager-$env:VERSION-x64.msi"
+          $p = Start-Process msiexec -ArgumentList '/i', "`"$msi`"", '/qn', '/l*v', "$env:OUT\msi-install.log" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "msiexec install exit $($p.ExitCode)" }
+          $exe = "$env:ProgramFiles\Cat Task Manager\CatTaskManager.exe"
+          if (-not (Test-Path $exe)) { throw "MSI did not install $exe" }
+          if (-not (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Cat Task Manager.lnk")) { throw "no Start menu shortcut" }
+          $p = Start-Process msiexec -ArgumentList '/x', "`"$msi`"", '/qn' -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "msiexec uninstall exit $($p.ExitCode)" }
+          if (Test-Path $exe) { throw "MSI uninstall left the exe behind" }
+          Write-Host "MSI install + uninstall OK"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: checks-and-media
+          path: |
+            out/checks/*.png
+            out/checks/*.json
+            out/checks/*.txt
+            out/checks/demo.gif
+            out/checks/demo.mp4
+            out/installed-exe/*.txt
+
+      - name: SHA256
+        shell: pwsh
+        run: |
+          Get-ChildItem out\installer | ForEach-Object { "{0}  {1}" -f (Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower(), $_.Name } | Set-Content out\installer\SHA256.txt
+          Get-Content out\installer\SHA256.txt
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: installers
+          path: |
+            out/installer/*.exe
+            out/installer/*.msi
+            out/installer/SHA256.txt
+
+
+  media:
+    # Pushes screenshots + demo GIF to the `media` branch so the README can show them.
+    needs: windows
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: checks-and-media
+          path: media
+      - name: Push to media branch
+        run: |
+          cd media
+          mkdir -p ../pub && cp checks/*.png checks/demo.gif checks/demo.mp4 checks/*.json ../pub/ 2>/dev/null || true
+          cd ../pub
+          git init -q -b media
+          git config user.name "github-actions"; git config user.email "github-actions@users.noreply.github.com"
+          git add -A && git commit -qm "media from ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" media
+
+  release:
+    needs: windows
+    if: github.event_name == 'workflow_dispatch' && inputs.release
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: installers
+          path: dist
+      - name: Create release v1.0.0
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum *.exe *.msi > SHA256.txt && cat SHA256.txt
+          gh release create v1.0.0 *.exe *.msi SHA256.txt --repo "${{ github.repository }}" --title "Cat Task Manager 1.0.0" --notes "First release. Windows 10/11 x64. Pick setup.exe (no admin) or the MSI."

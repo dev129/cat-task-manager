@@ -1,0 +1,26 @@
+<!-- WiX v5 MSI: per-machine install to Program Files with a Start menu shortcut. -->
+<Wix xmlns="http://wixtoolset.org/schemas/v4/wxs">
+  <Package Name="Cat Task Manager" Manufacturer="dev129" Version="$(Version)"
+           UpgradeCode="8F1D6C2A-3B4E-4A7F-9E21-7C5D2B8A1F43" Scope="perMachine">
+    <MajorUpgrade DowngradeErrorMessage="A newer Cat Task Manager is already installed." />
+    <MediaTemplate EmbedCab="yes" />
+    <Icon Id="cat.ico" SourceFile="..\src\CatTaskManager\Assets\cat.ico" />
+    <Property Id="ARPPRODUCTICON" Value="cat.ico" />
+    <Property Id="ARPURLINFOABOUT" Value="https://github.com/dev129/cat-task-manager" />
+
+    <StandardDirectory Id="ProgramFiles64Folder">
+      <Directory Id="INSTALLFOLDER" Name="Cat Task Manager">
+        <Component Id="MainExe">
+          <File Id="CatExe" Source="$(PublishDir)\CatTaskManager.exe" KeyPath="yes">
+            <Shortcut Id="StartMenuCat" Directory="ProgramMenuFolder" Name="Cat Task Manager"
+                      WorkingDirectory="INSTALLFOLDER" Icon="cat.ico" Advertise="yes" />
+          </File>
+        </Component>
+      </Directory>
+    </StandardDirectory>
+
+    <Feature Id="Main">
+      <ComponentRef Id="MainExe" />
+    </Feature>
+  </Package>
+</Wix>

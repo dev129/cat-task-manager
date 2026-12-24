@@ -1,0 +1,45 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "src", "src", "{7B240758-170C-427D-9922-A7CCE4A5C8D3}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CatTaskManager.Core", "src\CatTaskManager.Core\CatTaskManager.Core.csproj", "{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tests", "tests", "{F9987493-3B2E-4A8B-912E-21255FD3F008}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "CatTaskManager.Tests", "tests\CatTaskManager.Tests\CatTaskManager.Tests.csproj", "{25B85599-F875-4490-911E-DFE2CD952C2B}"
+EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "tools", "tools", "{859A7327-11B9-48A8-90D2-DBE75825E25D}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SpriteDump", "tools\SpriteDump\SpriteDump.csproj", "{289160AA-66FF-4747-9CDB-799DC9AB9B74}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2}.Release|Any CPU.Build.0 = Release|Any CPU
+		{25B85599-F875-4490-911E-DFE2CD952C2B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{25B85599-F875-4490-911E-DFE2CD952C2B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{25B85599-F875-4490-911E-DFE2CD952C2B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{25B85599-F875-4490-911E-DFE2CD952C2B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{289160AA-66FF-4747-9CDB-799DC9AB9B74}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{289160AA-66FF-4747-9CDB-799DC9AB9B74}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{289160AA-66FF-4747-9CDB-799DC9AB9B74}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{289160AA-66FF-4747-9CDB-799DC9AB9B74}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(NestedProjects) = preSolution
+		{53DF0F78-CE5F-4185-9446-A52BE8C7D4B2} = {7B240758-170C-427D-9922-A7CCE4A5C8D3}
+		{25B85599-F875-4490-911E-DFE2CD952C2B} = {F9987493-3B2E-4A8B-912E-21255FD3F008}
+		{289160AA-66FF-4747-9CDB-799DC9AB9B74} = {859A7327-11B9-48A8-90D2-DBE75825E25D}
+	EndGlobalSection
+EndGlobal
