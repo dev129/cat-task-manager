@@ -162,9 +162,27 @@ jobs:
         with:
           name: installers
           path: dist
+      - name: Release notes
+        run: |
+          cat > notes.md <<'NOTES'
+          First release of Cat Task Manager. Windows 10/11, 64-bit.
+
+          **Which file?**
+          - `CatTaskManager-1.0.0-setup.exe`: installs for your user only, no admin prompt.
+          - `CatTaskManager-1.0.0-x64.msi`: installs for all users (asks for admin).
+          - `SHA256.txt`: checksums. Windows SmartScreen may warn because the files are not code-signed yet: More info > Run anyway.
+
+          **What the cat does:** sleeps when the PC is idle, sweats when CPU is over 80%, puffs up when RAM is over 85%, eats after you End task, runs away during full-screen games, and reacts to your browser, code editor, music and chat apps.
+
+          **Known issue to check:** in Windows dark mode the process list's scrollbar may still look light. Switch Settings > Personalization > Colors > app mode to Dark and look at the scrollbar on the right of the process list.
+
+          Tested on GitHub's Windows runner: unit tests, a real CPU stress test, ending a real app, a full-screen window, and install/uninstall of both installers.
+          NOTES
+          sed -i 's/^          //' notes.md
+
       - name: Create release v1.0.0
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           cd dist && sha256sum *.exe *.msi > SHA256.txt && cat SHA256.txt
-          gh release create v1.0.0 *.exe *.msi SHA256.txt --repo "${{ github.repository }}" --title "Cat Task Manager 1.0.0" --notes "First release. Windows 10/11 x64. Pick setup.exe (no admin) or the MSI."
+          gh release create v1.0.0 *.exe *.msi SHA256.txt --repo "${{ github.repository }}" --title "Cat Task Manager 1.0.0" --notes-file ../notes.md
