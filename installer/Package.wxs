@@ -4,7 +4,7 @@
            UpgradeCode="8F1D6C2A-3B4E-4A7F-9E21-7C5D2B8A1F43" Scope="perMachine">
     <MajorUpgrade DowngradeErrorMessage="A newer Cat Task Manager is already installed." />
     <MediaTemplate EmbedCab="yes" />
-    <Icon Id="cat.ico" SourceFile="..\src\CatTaskManager\Assets\cat.ico" />
+    <Icon Id="cat.ico" SourceFile="src\CatTaskManager\Assets\cat.ico" />
     <Property Id="ARPPRODUCTICON" Value="cat.ico" />
     <Property Id="ARPURLINFOABOUT" Value="https://github.com/dev129/cat-task-manager" />
 
