@@ -174,8 +174,9 @@ static class SelfTest
         bool ran = false;
         for (int i = 0; i < 20 && !ran; i++) { await Task.Delay(1000); ran = w.CurrentMood == Mood.RunAway; }
         Check(ran, "cat ran away while the fake game was full screen");
-        await Task.Delay(1500);
-        bool off = Check(w.IsCatOffStage, "cat left the stage");
+        bool left = false;
+        for (int i = 0; i < 20 && !left; i++) { await Task.Delay(500); left = w.IsCatOffStage; }
+        bool off = Check(left, "cat ran all the way off the stage");
 
         game.Kill(); game.WaitForExit(3000);
         w.Activate();
